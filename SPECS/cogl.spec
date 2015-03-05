@@ -1,6 +1,6 @@
 Name:          cogl
 Version:       1.14.0
-Release:       5.1%{?dist}
+Release:       6%{?dist}
 Summary:       A library for using 3D graphics hardware to draw pretty pictures
 
 Group:         Development/Libraries
@@ -14,6 +14,11 @@ Source0:       http://download.gnome.org/sources/cogl/1.14/cogl-%{version}.tar.x
 Patch0: cogl-1.14.0-21-ge26464f.patch
 # Don't disable copy_sub_buffer on llvmpipe
 Patch1: cogl-1.14.0-swrast-copy-sub-buffer.patch
+
+# Support for quadbuffer stereo (patches upstream as of the Cogl 1.20
+# development branch)
+Patch10: Add-support-for-setting-up-stereo-CoglOnscreens.patch
+Patch11: CoglTexturePixmapX11-add-support-for-stereo-content.patch
 
 BuildRequires: autoconf automake libtool gettext-devel
 
@@ -75,6 +80,9 @@ This package contains documentation for %{name}.
 %patch0 -p1
 %patch1 -p1
 
+%patch10 -p1
+%patch11 -p1
+
 %build
 CFLAGS="$RPM_OPT_FLAGS -fPIC"
 autoreconf -vif
@@ -113,6 +121,14 @@ rm %{buildroot}%{_datadir}/cogl/examples-data/crate.jpg
 %{_datadir}/gtk-doc/html/cogl-2.0-experimental
 
 %changelog
+* Thu Jul 17 2014 Owen Taylor <otaylor@redhat.com> 1.14.1-6
+- Add patches for quadbuffer stereo suppport
+  Resolves: rhbz#1108890
+
+* Wed Jan 29 2014 Adam Jackson <ajax@redhat.com> 1.14.0-5.2
+- Ensure the glBlitFramebuffer case is not hit for swrast, since that's
+  still broken.
+
 * Tue Jan 28 2014 Adam Jackson <ajax@redhat.com> 1.14.0-5.1
 - Enable GLX_MESA_copy_sub_buffer on llvmpipe, since RHEL's Mesa includes
   a fix for that; also conflict with Mesas that don't.
